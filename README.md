@@ -31,7 +31,6 @@ This is a static frontend application. No build step or backend is required.
 
 3. Open [http://127.0.0.1:8000/index.html](http://127.0.0.1:8000/index.html) in a browser.
 
-`index2.html` is also available as an alternate page version.
 
 ## Demo Login
 
