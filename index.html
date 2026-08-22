@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10b981" />
+    <meta name="description" content="MSME Financial Health Platform - Track cash flow, profit, and risk in one place." />
+    <title>MSME Financial Health Platform</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#ecfdf5',
+                100: '#d1fae5',
+                500: '#10b981',
+                600: '#059669',
+                700: '#047857',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chart.js -->
+    <script src="script.js"></script>
+  </head>
+  <body class="bg-slate-50 text-slate-800 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased">
+    
+    <!-- Splash / Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900 text-white transition-opacity duration-500">
+      <div class="relative flex items-center justify-center">
+        <div class="h-20 w-20 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent"></div>
+        <span class="absolute text-2xl">📊</span>
+      </div>
+      <h2 class="mt-4 text-xl font-semibold tracking-wide">MSME Finance Hub</h2>
+      <p class="mt-1 text-sm text-slate-400">Loading your financial dashboard...</p>
+    </div>
+
+    <a href="#mainContent" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-emerald-600 focus:px-4 focus:py-2 focus:text-white focus:outline-none">Skip to content</a>
+
+    <!-- Auth Overlay Modal -->
+    <div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 px-4 backdrop-blur-md transition-all duration-300">
+      <div class="w-full max-w-md rounded-3xl border border-white/20 bg-white/95 p-8 shadow-2xl backdrop-blur-lg dark:border-slate-800 dark:bg-slate-900/95">
+        <div class="mb-6 text-center">
+          <div class="mb-3 inline-flex rounded-2xl bg-emerald-100 p-4 text-3xl text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">📊</div>
+          <h1 class="text-2xl font-bold text-slate-900 dark:text-white">MSME Finance Hub</h1>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Monitor cash flow, profit, and risks in one unified dashboard.</p>
+        </div>
+
+        <!-- Auth Mode Toggle -->
+        <div class="mb-6 flex rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
+          <button id="showSigninBtn" type="button" class="auth-tab flex-1 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white transition-all shadow-sm">Sign In</button>
+          <button id="showSignupBtn" type="button" class="auth-tab flex-1 rounded-xl py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300 transition-all">Sign Up</button>
+        </div>
+
+        <!-- Sign In Form -->
+        <form id="signinForm" class="space-y-4">
+          <div>
+            <label for="signinEmail" class="block text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Email</label>
+            <input id="signinEmail" type="email" required class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus:border-emerald-500" placeholder="asha@coastalcrafts.in" value="asha@coastalcrafts.in" />
+          </div>
+          <div>
+            <label for="signinPassword" class="block text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Password</label>
+            <input id="signinPassword" type="password" required class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus:border-emerald-500" placeholder="••••••••" value="demo123" />
+          </div>
+          <button type="submit" class="w-full rounded-2xl bg-emerald-600 px-4 py-3.5 font-semibold text-white transition-all hover:bg-emerald-700 active:scale-[0.99] shadow-lg shadow-emerald-600/20">Sign In to Dashboard</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signupForm" class="hidden space-y-4">
+          <div>
+            <label for="signupName" class="block text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Full Name</label>
+            <input id="signupName" type="text" class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus:border-emerald-500" placeholder="Asha Sharma" />
+          </div>
+          <div>
+            <label for="signupEmail" class="block text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Email</label>
+            <input id="signupEmail" type="email" class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus:border-emerald-500" placeholder="name@company.com" />
+          </div>
+          <div>
+            <label for="signupPassword" class="block text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Password</label>
+            <input id="signupPassword" type="password" class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:focus:border-emerald-500" placeholder="Create a password" />
+          </div>
+          <button type="submit" class="w-full rounded-2xl bg-emerald-600 px-4 py-3.5 font-semibold text-white transition-all hover:bg-emerald-700 active:scale-[0.99] shadow-lg shadow-emerald-600/20">Create Account</button>
+        </form>
+
+        <p id="authMessage" class="mt-4 text-center text-xs font-medium text-emerald-600 min-h-[1rem]"></p>
+      </div>
+    </div>
+
+    <!-- Main Shell App -->
+    <div id="appShell" class="hidden min-h-screen">
+      <!-- Sidebar Navigation -->
+      <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 flex w-72 flex-col justify-between -translate-x-full border-r border-slate-200 bg-white/90 p-6 backdrop-blur-lg transition-transform duration-300 dark:border-slate-800 dark:bg-slate-900/90 lg:translate-x-0">
+        <div>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-[0.25em] text-emerald-600 dark:text-emerald-400">MSME</p>
+              <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Finance Hub</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="themeToggle" class="rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" aria-label="Toggle theme">🌗</button>
+              <button id="menuCloseBtn" class="rounded-xl border border-slate-200 p-2 text-slate-600 lg:hidden dark:border-slate-700 dark:text-slate-300" aria-label="Close navigation">✕</button>
+            </div>
+          </div>
+
+          <!-- Navigation Links -->
+          <nav class="mt-8 space-y-1">
+            <button class="nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-slate-800" data-section="dashboard">
+              <span>📊</span> Dashboard
+            </button>
+            <button class="nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-emerald-400" data-section="tracker">
+              <span>💰</span> Tracker
+            </button>
+            <button class="nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-emerald-400" data-section="analytics">
+              <span>📈</span> Analytics
+            </button>
+            <button class="nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-emerald-400" data-section="health">
+              <span>🎯</span> Health Score
+            </button>
+            <button class="nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-emerald-400" data-section="reports">
+              <span>📑</span> Reports
+            </button>
+            <button class="nav-link flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-emerald-400" data-section="settings">
+              <span>⚙️</span> Settings
+            </button>
+          </nav>
+        </div>
+
+        <!-- Sidebar Widget: Goal Tracker -->
+        <div class="rounded-3xl border border-emerald-100 bg-emerald-50/70 p-4 text-sm text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/40 dark:text-emerald-300">
+          <div class="flex items-center justify-between">
+            <p class="font-semibold">Goal Tracker</p>
+            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Monthly</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">Savings Target</p>
+          <div class="mt-3 h-2.5 w-full rounded-full bg-emerald-200 dark:bg-emerald-900/60 overflow-hidden">
+            <div id="sidebarGoalBar" class="h-full rounded-full bg-emerald-600 transition-all duration-500" style="width: 68%"></div>
+          </div>
+          <div class="mt-2 flex justify-between text-xs font-medium">
+            <span id="sidebarGoalText">₹34,000</span>
+            <span id="sidebarGoalTarget">/ ₹50,000</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Container -->
+      <main id="mainContent" class="ml-0 p-4 transition-all duration-300 lg:ml-72 lg:p-8">
+        <!-- Header -->
+        <header class="mb-6 flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80 md:flex-row md:items-center md:justify-between">
+          <div class="flex items-center gap-3">
+            <button id="menuToggle" class="rounded-2xl border border-slate-200 p-2.5 text-slate-600 lg:hidden dark:border-slate-700 dark:text-slate-300" aria-label="Toggle navigation">☰</button>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Welcome back</p>
+              <h1 id="userName" class="text-2xl font-bold text-slate-900 dark:text-white">Asha Sharma</h1>
+            </div>
+          </div>
+          
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="voiceToggle" class="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700/80">
+              <span id="voiceIcon">🎤</span> Voice
+            </button>
+            <button id="assistantToggle" class="flex items-center gap-2 rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-95">
+              <span>🤖</span> AI Assistant
+            </button>
+            <button id="logoutBtn" class="flex items-center gap-1 rounded-2xl border border-rose-200 bg-rose-50/50 px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/30 dark:bg-rose-950/30 dark:text-rose-400">
+              ↪ Logout
+            </button>
+          </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section space-y-6">
+          <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Revenue</span>
+                <span class="rounded-full bg-emerald-100 p-2 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">📈</span>
+              </div>
+              <p id="revenueValue" class="mt-4 text-3xl font-extrabold text-slate-900 dark:text-white">₹0</p>
+              <p class="mt-1 text-xs text-emerald-600 dark:text-emerald-400">↑ Total Income tracked</p>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Expenses</span>
+                <span class="rounded-full bg-rose-100 p-2 text-rose-600 dark:bg-rose-950 dark:text-rose-400">📉</span>
+              </div>
+              <p id="expenseValue" class="mt-4 text-3xl font-extrabold text-slate-900 dark:text-white">₹0</p>
+              <p class="mt-1 text-xs text-rose-500">Total Outflow tracked</p>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Net Profit</span>
+                <span class="rounded-full bg-blue-100 p-2 text-blue-600 dark:bg-blue-950 dark:text-blue-400">⚖️</span>
+              </div>
+              <p id="profitValue" class="mt-4 text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">₹0</p>
+              <p class="mt-1 text-xs text-slate-500">Revenue - Expenses</p>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Cash Flow</span>
+                <span class="rounded-full bg-amber-100 p-2 text-amber-600 dark:bg-amber-950 dark:text-amber-400">💧</span>
+              </div>
+              <p id="cashValue" class="mt-4 text-3xl font-extrabold text-amber-600 dark:text-amber-400">₹0</p>
+              <p class="mt-1 text-xs text-slate-500">Estimated Liquidity Reserve</p>
+            </div>
+          </div>
+
+          <div class="grid gap-6 xl:grid-cols-[2fr_1fr]">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="mb-4 flex items-center justify-between">
+                <div>
+                  <h2 class="text-lg font-bold">Monthly Financial Trend</h2>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Comparison of monthly income vs expenses</p>
+                </div>
+                <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">Live Updates</span>
+              </div>
+              <div class="relative min-h-[260px] w-full">
+                <canvas id="monthlyChart"></canvas>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">🔔 Alerts & Notifications</h3>
+                <ul id="alertsList" class="mt-4 space-y-2.5 text-sm"></ul>
+              </div>
+              <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <h3 class="text-base font-bold text-slate-900 dark:text-white">💡 AI Business Insights</h3>
+                <ul id="recommendationsList" class="mt-4 space-y-2.5 text-sm"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Transaction Tracker Section -->
+        <section id="tracker" class="section hidden space-y-6">
+          <div class="grid gap-6 xl:grid-cols-[1fr_1.5fr]">
+            <!-- Add / Edit Form -->
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 id="formTitle" class="text-lg font-bold">Add Transaction</h2>
+              <p class="text-xs text-slate-500 mb-4">Record new income or business expenditure</p>
+              
+              <form id="transactionForm" class="space-y-4">
+                <div>
+                  <label for="type" class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Type</label>
+                  <select id="type" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-800">
+                    <option value="income">Income (+)</option>
+                    <option value="expense">Expense (-)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="category" class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Category</label>
+                  <input id="category" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-800" placeholder="e.g. Sales, Marketing, Rent" />
+                </div>
+                <div>
+                  <label for="amount" class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Amount (₹)</label>
+                  <input id="amount" type="number" required min="1" step="any" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-800" placeholder="0.00" />
+                </div>
+                <div>
+                  <label for="description" class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Description</label>
+                  <input id="description" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-800" placeholder="e.g. Client Invoice #102" />
+                </div>
+                <div>
+                  <label for="date" class="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">Date</label>
+                  <input id="date" type="date" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-800" />
+                </div>
+                
+                <div class="flex gap-2 pt-2">
+                  <button id="saveTransactionBtn" type="submit" class="flex-1 rounded-2xl bg-emerald-600 px-4 py-3 font-semibold text-white transition hover:bg-emerald-700">Save Entry</button>
+                  <button id="cancelEditBtn" type="button" class="hidden rounded-2xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300">Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Transactions Table / List -->
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 class="text-lg font-bold">Transaction History</h2>
+                  <p class="text-xs text-slate-500">Stored locally in your browser</p>
+                </div>
+                <input id="searchTransactions" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm outline-none dark:border-slate-700 dark:bg-slate-800" placeholder="Filter entries..." />
+              </div>
+
+              <div id="transactionsList" class="space-y-3 max-h-[500px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" class="section hidden space-y-6">
+          <div class="grid gap-6 xl:grid-cols-2">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 class="text-lg font-bold">Cash Flow Breakdown</h2>
+              <p class="text-xs text-slate-500 mb-4">Monthly cash inflow vs outflow projection</p>
+              <canvas id="flowChart" class="w-full max-h-[300px]"></canvas>
+            </div>
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 class="text-lg font-bold">Expenditure by Category</h2>
+              <p class="text-xs text-slate-500 mb-4">Distribution of recorded business expenses</p>
+              <canvas id="categoryChart" class="w-full max-h-[300px]"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Health Score Section -->
+        <section id="health" class="section hidden space-y-6">
+          <div class="grid gap-6 xl:grid-cols-[1fr_1.5fr]">
+            <div class="flex flex-col items-center justify-center rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <!-- Score Radial Circle -->
+              <div class="relative flex h-48 w-48 items-center justify-center rounded-full bg-[conic-gradient(#10b981_0%_82%,#e5e7eb_82%_100%)] shadow-inner">
+                <div class="flex h-36 w-36 flex-col items-center justify-center rounded-full bg-white text-center shadow-md dark:bg-slate-900">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Health Rating</p>
+                  <p id="scoreValue" class="text-5xl font-extrabold text-emerald-600 dark:text-emerald-400">82</p>
+                  <p class="text-[10px] text-slate-400">out of 100</p>
+                </div>
+              </div>
+              <p class="mt-6 text-center text-sm font-medium text-slate-600 dark:text-slate-300">Healthy financial performance with controlled expenditure ratios.</p>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 class="text-lg font-bold">Health Evaluation Factors</h2>
+              <p class="text-xs text-slate-500 mb-4">Key indicators determining your overall score</p>
+              <div id="healthFactors" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section hidden space-y-6">
+          <div class="grid gap-6 xl:grid-cols-[1.2fr_1fr]">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 class="text-lg font-bold">Export Financial Reports</h2>
+              <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Generate instantly downloadable reports for tax compliance, bank loans, or stakeholder audits.</p>
+              
+              <div class="mt-6 flex flex-wrap gap-4">
+                <button id="pdfExport" class="flex items-center gap-2 rounded-2xl bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700">
+                  <span>📄</span> Download PDF Report
+                </button>
+                <button id="excelExport" class="flex items-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-700">
+                  <span>📊</span> Export CSV Data
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 class="text-lg font-bold">Recent Financial Summary</h2>
+              <div id="reportSummary" class="mt-4 space-y-3 text-sm"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="section hidden space-y-6">
+          <div class="grid gap-6 lg:grid-cols-2">
+            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 class="text-lg font-bold mb-4">System Preferences</h2>
+              <div class="space-y-3">
+                <label class="flex items-center justify-between rounded-2xl border border-slate-200 p-4 text-sm dark:border-slate-800">
+                  <span class="font-medium">System Notifications</span>
+                  <input id="notifToggle" type="checkbox" class="h-5 w-5 accent-emerald-600 rounded" />
+                </label>
+                <label class="flex items-center justify-between rounded-2xl border border-slate-200 p-4 text-sm dark:border-slate-800">
+                  <span class="font-medium">Voice Assistant Speech Output</span>
+                  <input id="voiceAssistToggle" type="checkbox" class="h-5 w-5 accent-emerald-600 rounded" />
+                </label>
+                <label class="flex items-center justify-between rounded-2xl border border-slate-200 p-4 text-sm dark:border-slate-800">
+                  <span class="font-medium">GST / Tax Deadlines Reminders</span>
+                  <input id="gstToggle" type="checkbox" class="h-5 w-5 accent-emerald-600 rounded" />
+                </label>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <h2 class="text-lg font-bold">Goal Planner</h2>
+                <div class="mt-4 space-y-3">
+                  <div>
+                    <label for="goalInput" class="block text-xs font-medium uppercase text-slate-500 mb-1">Target Monthly Savings (₹)</label>
+                    <input id="goalInput" type="number" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none dark:border-slate-700 dark:bg-slate-800" value="50000" />
+                  </div>
+                  <button id="saveGoalBtn" class="w-full rounded-2xl bg-emerald-600 px-4 py-3 font-semibold text-white hover:bg-emerald-700 transition">Update Goal</button>
+                  <div id="goalStatus" class="rounded-2xl border border-dashed border-emerald-300 p-3 text-xs text-emerald-700 dark:border-emerald-900/50 dark:text-emerald-400"></div>
+                </div>
+              </div>
+
+              <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <h2 class="text-lg font-bold">Budget Targets</h2>
+                <form id="budgetForm" class="mt-4 space-y-3">
+                  <input id="budgetInput" type="number" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none dark:border-slate-700 dark:bg-slate-800" placeholder="Monthly Budget Cap" />
+                  <input id="profitTargetInput" type="number" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none dark:border-slate-700 dark:bg-slate-800" placeholder="Target Net Profit" />
+                  <input id="savingsTargetInput" type="number" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none dark:border-slate-700 dark:bg-slate-800" placeholder="Savings Target" />
+                  <button class="w-full rounded-2xl bg-emerald-600 px-4 py-3 font-semibold text-white hover:bg-emerald-700 transition">Save Budget Plan</button>
+                </form>
+                <div id="budgetPlanSummary" class="mt-4 rounded-2xl border border-dashed border-slate-300 p-3 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-400"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- AI Assistant Floating Overlay -->
+    <div id="assistantPanel" class="fixed bottom-5 right-5 z-50 hidden w-80 sm:w-96 rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl backdrop-blur-lg dark:border-slate-800 dark:bg-slate-900/95 transition-all duration-300">
+      <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🤖</span>
+          <div>
+            <p class="text-sm font-bold">Finance Assistant</p>
+            <p class="text-[10px] text-emerald-600 dark:text-emerald-400">Online | AI Insights</p>
+          </div>
+        </div>
+        <button id="closeAssistant" class="rounded-xl p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <div id="chatMessages" class="max-h-60 min-h-[160px] space-y-2 overflow-y-auto p-1 text-sm">
+        <div class="rounded-2xl bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+          Hello! I'm your MSME assistant. Ask me about cash flow, profit calculations, or expense reductions!
+        </div>
+      </div>
+
+      <div class="mt-3 flex gap-2">
+        <input id="chatInput" class="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-800" placeholder="Ask a financial question..." />
+        <button id="sendChat" class="rounded-2xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition">Send</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-12 border-t border-slate-200 bg-white/80 px-6 py-6 text-center text-xs text-slate-500 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-400">
+      <p class="font-bold text-slate-700 dark:text-slate-200">Fin-04 MSME Financial Health Platform</p>
+      <p class="mt-1">Empowering Small Businesses with consolidated accounts, invoices, tax reminders & real-time analytics.</p>
+      <p class="mt-3"><span class="font-semibold text-slate-600 dark:text-slate-300">Team Name:</span> Semicolon;) Aanaya Jain(Team Lead) Paridhi Gupta(Member)</p>
+    </footer>
+
+    
+    
+  </body>
+</html>
